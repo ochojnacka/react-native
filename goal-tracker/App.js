@@ -1,7 +1,24 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, Button, TextInput } from 'react-native';
+import { StyleSheet, Text, View, Button, TextInput, FlatList } from 'react-native';
 
 export default function App() {
+  const [enteredGoalText, setEnteredGoalText] = useState('');
+  const [courseGoals, setCourseGoals] = useState([]);
+
+  // Przy każdej zmianie tekstu
+  function goalInputHandler(enteredText) {
+    setEnteredGoalText(enteredText);
+  }
+
+  // Po naciśnięciu przycisku
+  function addGoalHandler() {
+    setCourseGoals((currentCourseGoals) => [
+      ...currentCourseGoals,
+      { text: enteredGoalText, id: Math.random().toString() },
+    ]);
+    setEnteredGoalText('');
+  }
+
   return (
     // Główny konterener aplikacji
     <View style={styles.appContainer}>
@@ -11,13 +28,28 @@ export default function App() {
         <TextInput
           style={styles.TextInput}
           placeholder="Twój cel kursu"
+          value={enteredGoalText}
+          onChangeText={goalInputHandler}
         />
-        <Button title="Dodaj cel" />
+        <Button title="Dodaj cel" onPress={addGoalHandler} />
       </View>
 
       {/* Sekcja listy celów */}
       <View style={styles.goalsContainer}>
-        <Text>Lista celów</Text>
+        <FlatList
+          data={courseGoals}
+          renderItem={(itemData) => {
+            return (
+              <View style={styles.goalItem}>
+                <Text style={styles.goalText}>{itemData.item.text}</Text>
+              </View>
+            );
+          }}
+          keyExtractor={(item, index) => {
+            return item.id;
+          }}
+          alwaysBounceVertical={false}
+        />
       </View>
 
     </View>
@@ -48,5 +80,14 @@ const styles = StyleSheet.create({
   },
   goalsContainer: {
     flex: 5,
+  },
+  goalItem: {
+    margin: 8,
+    padding: 8,
+    borderRadius: 6,
+    backgroundColor: '#5e0acc',
+  },
+  goalText: {
+    color: 'white',
   },
 });
